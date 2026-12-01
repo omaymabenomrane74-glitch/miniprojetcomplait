@@ -1,0 +1,249 @@
+<div class="container mt-4">
+  <div class="text-center">
+    <h3 class="page-title"><i class="bi bi-people me-2 text-primary"></i>Liste des utilisateurs</h3>
+  </div>
+
+  <div class="row mt-3 g-2">
+    <div class="col-md-11">
+      <input
+        type="text"
+        class="form-control shadow-sm"
+        placeholder="Rechercher un utilisateur..."
+        [(ngModel)]="keyword"
+        (input)="filterUtilisateurs()"
+      >
+    </div>
+
+    <div class="col-md-1 text-end">
+      <button class="btn btn-success shadow-sm w-100" title="Ajouter un utilisateur" (click)="openAddModal()">
+        <i class="bi bi-plus-lg"></i>
+      </button>
+    </div>
+  </div>
+
+  @if(errorMessage){
+  <div class="alert alert-danger text-center mt-3">{{ errorMessage }}</div>
+  }
+  @else {
+  <table class="table table-striped table-hover table-bordered mt-3">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Nom</th>
+        <th>Prénom</th>
+        <th>Email</th>
+        <th>Rôle</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (u of utilisateurs | paginate: { itemsPerPage: 5, currentPage: p }; track $index){
+      <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.nom }}</td>
+        <td>{{ u.prenom }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.role }}</td>
+        <td class="text-center text-nowrap">
+          <!-- Éditer -->
+          <button class="btn btn-sm btn-outline-primary me-2" title="Modifier"
+            (click)="openEditModal(u)">
+            <i class="bi bi-pencil"></i>
+          </button>
+
+          <!-- Supprimer -->
+          <button class="btn btn-sm btn-outline-danger me-2" title="Supprimer"
+            (click)="openDeleteModal(u.id)">
+            <i class="bi bi-trash"></i>
+          </button>
+
+          <!-- Consulter les réservations -->
+          <button class="btn btn-sm btn-outline-info" title="Consulter les réservations"
+            (click)="openListingReservationsModal(u)">
+            <i class="bi bi-list"></i>
+          </button>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+  <pagination-controls
+    (pageChange)="p = $event"
+    previousLabel="Précédent"
+    nextLabel="Suivant"
+    class="d-flex justify-content-center">
+  </pagination-controls>
+  }
+</div>
+
+<!-- Modal d'ajout d'utilisateur -->
+<div class="modal fade" id="addUtilisateurModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title">Ajouter un utilisateur</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+
+      <div class="modal-body">
+        @if(errorMessageModal){
+        <div class="alert alert-danger">{{ errorMessageModal }}</div>
+        }
+        <form #addForm="ngForm" (ngSubmit)="onSubmit(addForm)">
+          <div class="mb-3">
+            <label for="nomU" class="form-label">Nom</label>
+            <input type="text" id="nomU" name="nom" class="form-control" [(ngModel)]="nomUser" required>
+          </div>
+          <div class="mb-3">
+            <label for="prenomU" class="form-label">Prénom</label>
+            <input type="text" id="prenomU" name="prenom" class="form-control" [(ngModel)]="prenomUser" required>
+          </div>
+          <div class="mb-3">
+            <label for="emailU" class="form-label">Email</label>
+            <input type="email" id="emailU" name="email" class="form-control" [(ngModel)]="emailUser" required>
+          </div>
+          <div class="mb-3">
+            <label for="mdpU" class="form-label">Mot de passe</label>
+            <input type="password" id="mdpU" name="motDePasse" class="form-control" [(ngModel)]="motDePasseUser" required>
+          </div>
+          <div class="mb-3">
+            <label for="roleU" class="form-label">Rôle</label>
+            <select id="roleU" name="role" class="form-select" [(ngModel)]="roleUser" required>
+              <option value="USER">USER</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-success">Enregistrer</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmation de suppression -->
+<div class="modal fade" id="deleteUtilisateurModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">Confirmation de suppression</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        @if(errorMessageModal){
+        <div class="alert alert-danger">{{ errorMessageModal }}</div>
+        }
+        <p>Voulez-vous supprimer l'utilisateur {{ selectedId }} ?</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Éditer Utilisateur -->
+<div class="modal fade" id="editUtilisateurModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">Modifier l'utilisateur</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        @if(errorMessageModal){
+        <div class="alert alert-danger py-2">{{ errorMessageModal }}</div>
+        }
+        @if(editUser){
+        <div class="mb-3">
+          <label class="form-label">Nom</label>
+          <input type="text" class="form-control" [(ngModel)]="editUser.nom" name="editNomU">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Prénom</label>
+          <input type="text" class="form-control" [(ngModel)]="editUser.prenom" name="editPrenomU">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" [(ngModel)]="editUser.email" name="editEmailU">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Nouveau mot de passe (optionnel)</label>
+          <input type="password" class="form-control" [(ngModel)]="editUser.motDePasse" name="editMdpU">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Rôle</label>
+          <select class="form-select" [(ngModel)]="editUser.role" name="editRoleU">
+            <option value="USER">USER</option>
+            <option value="ADMIN">ADMIN</option>
+          </select>
+        </div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary" (click)="confirmEdit()">
+          Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal lister réservations d'un Utilisateur -->
+<div class="modal fade" id="listingReservationsByUtilisateurModal">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+
+      <div class="modal-header bg-primary text-white">
+        @if(selectedUtilisateur){
+        <h5 class="modal-title">Réservations de {{ selectedUtilisateur.prenom }} {{ selectedUtilisateur.nom }}</h5>
+        }
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        @if (reservations.length == 0){
+        <div class="alert alert-danger py-2">
+          Aucune réservation pour cet utilisateur.
+        </div>
+        }
+        @else {
+        <table class="table table-striped table-bordered">
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>Titre événement</th>
+              <th>Salle</th>
+              <th>Date début</th>
+              <th>Date fin</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of reservations; track $index){
+            <tr>
+              <td>{{ r.id }}</td>
+              <td>{{ r.titreEvenement }}</td>
+              <td>{{ r.salle?.nom }}</td>
+              <td>{{ r.dateDebut | date:'yyyy-MM-dd HH:mm' }}</td>
+              <td>{{ r.dateFin | date:'yyyy-MM-dd HH:mm' }}</td>
+              <td>{{ r.statut }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+        }
+      </div>
+    </div>
+  </div>
+</div>

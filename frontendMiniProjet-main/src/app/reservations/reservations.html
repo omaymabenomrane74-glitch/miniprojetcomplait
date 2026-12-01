@@ -1,0 +1,381 @@
+<div class="container mt-4">
+  <div class="text-center">
+    <h3 class="page-title">
+      <i class="bi bi-calendar-check me-2 text-primary"></i>
+      {{ auth.isAdmin() ? 'Gestion des réservations' : 'Mes réservations' }}
+    </h3>
+  </div>
+
+  <div class="row mt-3 g-2">
+    <div class="col-md-11">
+      <input
+        type="text"
+        class="form-control shadow-sm"
+        placeholder="Rechercher une réservation par titre..."
+        [(ngModel)]="keyword"
+        (input)="filterReservations()"
+      >
+    </div>
+
+    <div class="col-md-1 text-end">
+      <button class="btn btn-success shadow-sm w-100" title="Nouvelle réservation" (click)="openAddModal()">
+        <i class="bi bi-plus-lg"></i>
+      </button>
+    </div>
+  </div>
+
+  @if(errorMessage){
+  <div class="alert alert-danger text-center mt-3">{{ errorMessage }}</div>
+  }
+  @else if(reservations.length == 0){
+  <div class="alert alert-info text-center mt-3">
+    Aucune réservation enregistrée pour le moment.
+  </div>
+  }
+  @else {
+  <table class="table table-striped table-hover table-bordered mt-3">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Titre événement</th>
+        <th>Salle</th>
+        @if(auth.isAdmin()){
+        <th>Utilisateur</th>
+        }
+        <th>Date début</th>
+        <th>Date fin</th>
+        <th>Statut</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (res of reservations | paginate: { itemsPerPage: 5, currentPage: p }; track $index){
+      <tr>
+        <td>{{ res.id }}</td>
+        <td>{{ res.titreEvenement }}</td>
+        <td>{{ res.salle?.nom }}</td>
+        @if(auth.isAdmin()){
+        <td>{{ res.utilisateur ? (res.utilisateur.prenom + ' ' + res.utilisateur.nom) : '' }}</td>
+        }
+        <td>{{ res.dateDebut | date:'yyyy-MM-dd HH:mm' }}</td>
+        <td>{{ res.dateFin | date:'yyyy-MM-dd HH:mm' }}</td>
+        <td class="text-center">
+          @if(res.statut == 'CONFIRMEE'){
+            <span class="badge bg-success">Acceptée</span>
+          } @else if(res.statut == 'EN_ATTENTE'){
+            <span class="badge bg-warning text-dark">En attente</span>
+          } @else if(res.statut == 'REFUSEE'){
+            <span class="badge bg-danger">Refusée</span>
+          } @else {
+            <span class="badge bg-secondary">Annulée</span>
+          }
+        </td>
+        <td class="text-center text-nowrap">
+          <!-- Consulter (ADMIN & USER) -->
+          <button class="btn btn-sm btn-outline-info me-1" title="Consulter les détails"
+            (click)="openDetailModal(res)">
+            <i class="bi bi-eye"></i>
+          </button>
+
+          @if(auth.isAdmin()){
+            <!-- Accepter / Refuser si EN_ATTENTE (ADMIN uniquement) -->
+            @if(res.statut == 'EN_ATTENTE'){
+            <button class="btn btn-sm btn-outline-success me-1" title="Accepter"
+              (click)="changerStatut(res.id, 'CONFIRMEE')">
+              <i class="bi bi-check-lg"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-warning me-1" title="Refuser"
+              (click)="changerStatut(res.id, 'REFUSEE')">
+              <i class="bi bi-x-lg"></i>
+            </button>
+            }
+
+            <!-- Modifier (ADMIN uniquement) -->
+            <button class="btn btn-sm btn-outline-primary me-1" title="Modifier"
+              (click)="openEditModal(res)">
+              <i class="bi bi-pencil"></i>
+            </button>
+
+            <!-- Annuler (ADMIN) -->
+            @if(res.statut == 'EN_ATTENTE' || res.statut == 'CONFIRMEE'){
+            <button class="btn btn-sm btn-outline-secondary me-1" title="Annuler la réservation"
+              (click)="openCancelModal(res)">
+              <i class="bi bi-slash-circle"></i>
+            </button>
+            }
+
+            <!-- Supprimer (ADMIN uniquement) -->
+            <button class="btn btn-sm btn-outline-danger" title="Supprimer"
+              (click)="openDeleteModal(res.id)">
+              <i class="bi bi-trash"></i>
+            </button>
+          }
+
+          @if(auth.isUser() && (res.statut == 'EN_ATTENTE' || res.statut == 'CONFIRMEE')){
+            <!-- Annuler ses propres réservations uniquement (USER) -->
+            <button class="btn btn-sm btn-outline-danger" title="Annuler ma réservation"
+              (click)="openCancelModal(res)">
+              <i class="bi bi-x-circle me-1"></i>Annuler
+            </button>
+          }
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+  <pagination-controls
+    (pageChange)="p = $event"
+    previousLabel="Précédent"
+    nextLabel="Suivant"
+    class="d-flex justify-content-center">
+  </pagination-controls>
+  }
+</div>
+
+<!-- Modal d'ajout de réservation (ADMIN & USER) -->
+<div class="modal fade" id="addReservationModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title">Nouvelle réservation</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+
+      <div class="modal-body">
+        @if(errorMessageModal){
+        <div class="alert alert-danger">{{ errorMessageModal }}</div>
+        }
+        <form #addForm="ngForm" (ngSubmit)="onSubmit(addForm)">
+          <div class="mb-3">
+            <label for="titreEvenement" class="form-label">Titre de l'événement</label>
+            <input type="text" id="titreEvenement" name="titreEvenement" class="form-control"
+              [(ngModel)]="titreEvenement" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="descRes" class="form-label">Description</label>
+            <textarea id="descRes" name="description" class="form-control" rows="2"
+              [(ngModel)]="descriptionRes"></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label for="salleSelect" class="form-label">Salle disponible</label>
+            <select id="salleSelect" name="salleId" class="form-select" [(ngModel)]="salleId" required>
+              <option [ngValue]="null" disabled>-- Choisir une salle --</option>
+              @for (s of sallesDisponibles; track s.id){
+                <option [ngValue]="s.id">{{ s.nom }} (Capacité: {{ s.capacite }})</option>
+              }
+            </select>
+          </div>
+
+          @if(auth.isAdmin() && utilisateurs.length > 0){
+          <div class="mb-3">
+            <label for="userSelect" class="form-label">Utilisateur</label>
+            <select id="userSelect" name="utilisateurId" class="form-select" [(ngModel)]="utilisateurId">
+              <option [ngValue]="null">-- Moi-même (Admin) --</option>
+              @for (u of utilisateurs; track u.id){
+                <option [ngValue]="u.id">{{ u.prenom }} {{ u.nom }} ({{ u.email }})</option>
+              }
+            </select>
+          </div>
+          }
+
+          <div class="mb-3">
+            <label for="dateDebut" class="form-label">Date et heure de début</label>
+            <input type="datetime-local" id="dateDebut" name="dateDebut" class="form-control"
+              [(ngModel)]="dateDebut" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="dateFin" class="form-label">Date et heure de fin</label>
+            <input type="datetime-local" id="dateFin" name="dateFin" class="form-control"
+              [(ngModel)]="dateFin" required>
+          </div>
+
+          <button type="submit" class="btn btn-success">Enregistrer</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal Confirmation Annulation (ADMIN & USER propriétaire) -->
+<div class="modal fade" id="cancelReservationModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title">Confirmation d'annulation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        @if(reservationToCancel){
+        <p>Voulez-vous vraiment annuler la réservation <strong>{{ reservationToCancel.titreEvenement }}</strong> (#{{ reservationToCancel.id }}) ?</p>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Retour</button>
+        <button type="button" class="btn btn-danger btn-sm" (click)="confirmCancel()">
+          Confirmer l'annulation
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if(auth.isAdmin()){
+<!-- Modal de confirmation de suppression (ADMIN uniquement) -->
+<div class="modal fade" id="deleteReservationModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">Confirmation de suppression</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <p>Voulez-vous supprimer définitivement la réservation {{ selectedId }} ?</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Éditer Réservation (ADMIN uniquement) -->
+<div class="modal fade" id="editReservationModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">Modifier la réservation</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        @if (errorMessageModal){
+        <div class="alert alert-danger py-2">{{ errorMessageModal }}</div>
+        }
+        @if(editRes){
+        <div class="mb-3">
+          <label class="form-label">Titre de l'événement</label>
+          <input type="text" class="form-control" [(ngModel)]="editRes.titreEvenement" name="editTitre">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" rows="2" [(ngModel)]="editRes.description" name="editDesc"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Salle</label>
+          <select class="form-select" [(ngModel)]="editSalleId" name="editSalle">
+            @for (s of salles; track s.id){
+              <option [ngValue]="s.id">{{ s.nom }}</option>
+            }
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Date début</label>
+          <input type="datetime-local" class="form-control" [(ngModel)]="editRes.dateDebut" name="editDateDebut">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Date fin</label>
+          <input type="datetime-local" class="form-control" [(ngModel)]="editRes.dateFin" name="editDateFin">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Statut</label>
+          <select class="form-select" [(ngModel)]="editRes.statut" name="editStatut">
+            <option value="EN_ATTENTE">En attente</option>
+            <option value="CONFIRMEE">Acceptée</option>
+            <option value="REFUSEE">Refusée</option>
+            <option value="ANNULEE">Annulée</option>
+          </select>
+        </div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary" (click)="confirmEdit()">
+          Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Modal Consulter Réservation (ADMIN & USER) -->
+<div class="modal fade" id="detailReservationModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">Détails de la réservation</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        @if(selectedReservation){
+        <table class="table table-bordered mb-0">
+          <tbody>
+            <tr>
+              <th>ID</th>
+              <td>{{ selectedReservation.id }}</td>
+            </tr>
+            <tr>
+              <th>Titre événement</th>
+              <td>{{ selectedReservation.titreEvenement }}</td>
+            </tr>
+            <tr>
+              <th>Description</th>
+              <td>{{ selectedReservation.description || '—' }}</td>
+            </tr>
+            <tr>
+              <th>Salle</th>
+              <td>{{ selectedReservation.salle?.nom }} ({{ selectedReservation.salle?.localisation }})</td>
+            </tr>
+            @if(selectedReservation.utilisateur){
+            <tr>
+              <th>Utilisateur</th>
+              <td>{{ selectedReservation.utilisateur.prenom }} {{ selectedReservation.utilisateur.nom }} ({{ selectedReservation.utilisateur.email }})</td>
+            </tr>
+            }
+            <tr>
+              <th>Date début</th>
+              <td>{{ selectedReservation.dateDebut | date:'yyyy-MM-dd HH:mm' }}</td>
+            </tr>
+            <tr>
+              <th>Date fin</th>
+              <td>{{ selectedReservation.dateFin | date:'yyyy-MM-dd HH:mm' }}</td>
+            </tr>
+            <tr>
+              <th>Statut</th>
+              <td>{{ getStatutLabel(selectedReservation.statut) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        }
+      </div>
+
+      <div class="modal-footer">
+        @if(selectedReservation && auth.isAdmin() && selectedReservation.statut == 'EN_ATTENTE'){
+        <button type="button" class="btn btn-success btn-sm" (click)="changerStatut(selectedReservation.id, 'CONFIRMEE')">
+          Accepter
+        </button>
+        <button type="button" class="btn btn-danger btn-sm" (click)="changerStatut(selectedReservation.id, 'REFUSEE')">
+          Refuser
+        </button>
+        }
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>

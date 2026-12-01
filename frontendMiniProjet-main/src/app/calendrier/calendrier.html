@@ -1,0 +1,103 @@
+<div class="container mt-4">
+  <div class="text-center">
+    <h3 class="page-title"><i class="bi bi-calendar3 me-2 text-primary"></i>Calendrier des réservations</h3>
+  </div>
+
+  <div class="row mt-3 mb-3 align-items-center g-2">
+    <div class="col-md-5">
+      <select class="form-select shadow-sm" [(ngModel)]="selectedSalleId" (change)="refreshCalendar()">
+        <option value="ALL">Toutes les salles</option>
+        @for (s of salles; track s.id){
+          <option [ngValue]="s.id">{{ s.nom }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="col-md-6">
+      <span class="badge bg-success me-2">Acceptée</span>
+      <span class="badge bg-warning text-dark me-2">En attente</span>
+      <span class="badge bg-danger me-2">Refusée</span>
+      <span class="badge bg-secondary">Annulée</span>
+    </div>
+
+    <div class="col-md-1 text-end">
+      <a routerLink="/nouvelle-reservation" class="btn btn-success shadow-sm w-100" title="Nouvelle réservation">
+        <i class="bi bi-plus-lg"></i>
+      </a>
+    </div>
+  </div>
+
+  @if(errorMessage){
+  <div class="alert alert-danger text-center">{{ errorMessage }}</div>
+  }
+
+  <div class="border rounded-3 p-3 bg-white shadow-sm">
+    <div #calendarEl></div>
+  </div>
+</div>
+
+<!-- Modal Détails Réservation Calendrier -->
+<div class="modal fade" id="calendarReservationModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">Détails du créneau</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        @if(selectedReservation){
+        <table class="table table-bordered mb-0">
+          <tbody>
+            <tr>
+              <th>Événement / Créneau</th>
+              <td>{{ selectedReservation.titreEvenement }}</td>
+            </tr>
+            @if(selectedReservation.description){
+            <tr>
+              <th>Description</th>
+              <td>{{ selectedReservation.description }}</td>
+            </tr>
+            }
+            <tr>
+              <th>Salle</th>
+              <td>{{ selectedReservation.salle?.nom }}</td>
+            </tr>
+            @if(selectedReservation.utilisateur){
+            <tr>
+              <th>Utilisateur</th>
+              <td>{{ selectedReservation.utilisateur.prenom }} {{ selectedReservation.utilisateur.nom }}</td>
+            </tr>
+            }
+            <tr>
+              <th>Date début</th>
+              <td>{{ selectedReservation.dateDebut | date:'yyyy-MM-dd HH:mm' }}</td>
+            </tr>
+            <tr>
+              <th>Date fin</th>
+              <td>{{ selectedReservation.dateFin | date:'yyyy-MM-dd HH:mm' }}</td>
+            </tr>
+            <tr>
+              <th>Statut</th>
+              <td>{{ getStatutLabel(selectedReservation.statut) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        }
+      </div>
+
+      <div class="modal-footer">
+        @if(selectedReservation && auth.isAdmin() && selectedReservation.statut == 'EN_ATTENTE'){
+        <button type="button" class="btn btn-success btn-sm" (click)="changerStatut(selectedReservation.id, 'CONFIRMEE')">
+          Accepter
+        </button>
+        <button type="button" class="btn btn-danger btn-sm" (click)="changerStatut(selectedReservation.id, 'REFUSEE')">
+          Refuser
+        </button>
+        }
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
