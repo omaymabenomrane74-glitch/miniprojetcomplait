@@ -1,33 +1,129 @@
-<div class="home-container">
-  <div class="home-card">
-    <div class="home-banner text-white text-center">
-      <span class="badge bg-light text-dark mb-2">
+<div class="page-shell">
+  <!-- Bannière d'accueil exécutive -->
+  <section class="hero-card">
+    <div class="hero-content">
+      <span class="hero-pill">
+        <i class="bi bi-shield-check"></i>
         {{ auth.isAdmin() ? 'Espace Administrateur' : 'Espace Utilisateur' }}
       </span>
-      <h3 class="mb-1 fw-bold">
-        {{ auth.isAdmin() ? 'Dashboard Administrateur' : 'Dashboard Utilisateur' }}
-      </h3>
-      <p class="mb-0 small">
-        Connecté en tant que <strong>{{ auth.getUsername() }}</strong>
+      <h1>
+        {{ auth.isAdmin() ? 'Tableau de bord de gestion' : 'Bienvenue sur votre espace' }}
+      </h1>
+      <p>
+        Connecté avec <strong>{{ auth.getUsername() }}</strong> &bull;
+        {{ auth.isAdmin()
+          ? 'Supervisez les salles, validez les demandes et administrez les comptes.'
+          : 'Consultez les disponibilités en direct et gérez vos réservations.' }}
       </p>
     </div>
 
-    <div class="home-body d-flex flex-column gap-2">
-      <a routerLink="/salles" class="btn btn-primary w-100 fw-semibold">
-        <i class="bi bi-door-open me-2"></i>Salles
+    <div class="hero-actions">
+      <a routerLink="/reservations" [queryParams]="{ new: '1' }" class="hero-btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span>Nouvelle réservation</span>
       </a>
-      <a routerLink="/calendrier" class="btn btn-outline-primary w-100 fw-semibold">
-        <i class="bi bi-calendar3 me-2"></i>Calendrier
+      <a routerLink="/calendrier" class="hero-btn-ghost">
+        <i class="bi bi-calendar3"></i>
+        <span>Voir le calendrier</span>
       </a>
-      <a routerLink="/reservations" class="btn btn-outline-success w-100 fw-semibold">
-        <i class="bi bi-calendar-check me-2"></i>
-        {{ auth.isAdmin() ? 'Réservations' : 'Mes réservations' }}
+    </div>
+  </section>
+
+  <!-- Cartes KPI en direct -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Salles disponibles</span>
+        <span class="kpi-icon kpi-icon-blue"><i class="bi bi-door-open"></i></span>
+      </div>
+      <div class="kpi-value">{{ sallesDisponibles }} <span class="kpi-sub">/ {{ totalSalles }}</span></div>
+      <div class="kpi-foot">Espaces actifs prêts à être réservés</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">{{ auth.isAdmin() ? 'Demandes en attente' : 'Mes demandes en attente' }}</span>
+        <span class="kpi-icon kpi-icon-amber"><i class="bi bi-hourglass-split"></i></span>
+      </div>
+      <div class="kpi-value">{{ reservationsEnAttente }}</div>
+      <div class="kpi-foot">{{ auth.isAdmin() ? 'À valider ou refuser' : 'En cours de validation' }}</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">{{ auth.isAdmin() ? 'Réservations acceptées' : 'Mes réservations acceptées' }}</span>
+        <span class="kpi-icon kpi-icon-emerald"><i class="bi bi-check2-circle"></i></span>
+      </div>
+      <div class="kpi-value">{{ reservationsAcceptees }}</div>
+      <div class="kpi-foot">Créneaux confirmés au planning</div>
+    </div>
+
+    @if(auth.isAdmin()){
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Utilisateurs inscrits</span>
+        <span class="kpi-icon kpi-icon-slate"><i class="bi bi-people"></i></span>
+      </div>
+      <div class="kpi-value">{{ totalUtilisateurs }}</div>
+      <div class="kpi-foot">Comptes actifs sur la plateforme</div>
+    </div>
+    } @else {
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Total mes réservations</span>
+        <span class="kpi-icon kpi-icon-slate"><i class="bi bi-calendar-check"></i></span>
+      </div>
+      <div class="kpi-value">{{ totalReservations }}</div>
+      <div class="kpi-foot">Historique complet de vos demandes</div>
+    </div>
+    }
+  </section>
+
+  <!-- Accès rapides par module -->
+  <section class="modules-section">
+    <div class="section-heading">
+      <h3>Accès rapides</h3>
+      <span>Sélectionnez un module pour continuer</span>
+    </div>
+
+    <div class="modules-grid">
+      <a routerLink="/salles" class="module-card">
+        <div class="module-icon mod-blue"><i class="bi bi-door-open"></i></div>
+        <div class="module-body">
+          <h4>{{ auth.isAdmin() ? 'Gestion des salles' : 'Catalogue des salles' }}</h4>
+          <p>{{ auth.isAdmin() ? 'Ajouter, modifier ou désactiver les espaces.' : 'Explorer les salles, capacités et créneaux libres.' }}</p>
+        </div>
+        <i class="bi bi-arrow-right module-arrow"></i>
       </a>
+
+      <a routerLink="/calendrier" class="module-card">
+        <div class="module-icon mod-indigo"><i class="bi bi-calendar3"></i></div>
+        <div class="module-body">
+          <h4>Calendrier interactif</h4>
+          <p>Visualiser l'occupation par mois, semaine ou jour et filtrer par salle.</p>
+        </div>
+        <i class="bi bi-arrow-right module-arrow"></i>
+      </a>
+
+      <a routerLink="/reservations" class="module-card">
+        <div class="module-icon mod-emerald"><i class="bi bi-calendar-check"></i></div>
+        <div class="module-body">
+          <h4>{{ auth.isAdmin() ? 'Toutes les réservations' : 'Mes réservations' }}</h4>
+          <p>{{ auth.isAdmin() ? 'Valider, refuser, modifier ou annuler les demandes.' : 'Suivre le statut de vos demandes ou annuler un créneau.' }}</p>
+        </div>
+        <i class="bi bi-arrow-right module-arrow"></i>
+      </a>
+
       @if(auth.isAdmin()){
-      <a routerLink="/utilisateurs" class="btn btn-outline-dark w-100 fw-semibold">
-        <i class="bi bi-people me-2"></i>Utilisateurs
+      <a routerLink="/utilisateurs" class="module-card">
+        <div class="module-icon mod-slate"><i class="bi bi-people"></i></div>
+        <div class="module-body">
+          <h4>Gestion des utilisateurs</h4>
+          <p>Créer des comptes, attribuer les rôles ADMIN / USER et consulter l'activité.</p>
+        </div>
+        <i class="bi bi-arrow-right module-arrow"></i>
       </a>
       }
     </div>
-  </div>
+  </section>
 </div>

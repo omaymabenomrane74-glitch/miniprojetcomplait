@@ -1,3 +1,46 @@
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.calendar-select {
+  width: 240px;
+  max-width: 100%;
+  background-color: #f8fafc;
+}
+
+.legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.calendar-body {
+  padding: 1.4rem;
+}
+
 .fc-event {
   cursor: pointer;
+}
+
+:host ::ng-deep .fc-daygrid-day {
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+:host ::ng-deep .fc-daygrid-day:hover {
+  background-color: #f8fafc;
 }

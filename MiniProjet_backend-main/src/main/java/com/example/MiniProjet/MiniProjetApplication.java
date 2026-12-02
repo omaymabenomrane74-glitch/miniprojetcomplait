@@ -7,3 +7,4 @@ public class MiniProjetApplication {
         SpringApplication.run(MiniProjetApplication.class, args);
     }
 }
+// lance tout le serveur Spring Boot

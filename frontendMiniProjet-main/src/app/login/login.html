@@ -1,38 +1,107 @@
-<div class="login-container">
-  <div class="login-card">
+<div class="auth-page">
+  <div class="auth-shell">
+    <!-- Panneau visuel gauche -->
+    <div class="auth-brand-panel">
+      <div class="brand-badge">
+        <span class="brand-icon"><i class="bi bi-building-check"></i></span>
+        <div>
+          <div class="brand-title">RoomFlow</div>
+          <div class="brand-caption">Workspace Management</div>
+        </div>
+      </div>
 
-    <div class="login-header">
-      <h2>Connexion</h2>
+      <div class="brand-hero">
+        <h1>Planifiez vos salles avec précision et sérénité.</h1>
+        <p>
+          Centralisez vos demandes, consultez les créneaux disponibles en temps réel
+          et éliminez définitivement les conflits d'horaires.
+        </p>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <span class="feature-icon"><i class="bi bi-calendar3"></i></span>
+            <div>
+              <strong>Calendrier interactif</strong>
+              <span>Vue mensuelle, hebdomadaire et journalière synchronisée.</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon"><i class="bi bi-shield-lock"></i></span>
+            <div>
+              <strong>Sécurité JWT &amp; rôles</strong>
+              <span>Accès dédié Administrateur et Utilisateur protégé par jeton.</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon"><i class="bi bi-lightning-charge"></i></span>
+            <div>
+              <strong>Anti-chevauchement instantané</strong>
+              <span>Détection automatique des créneaux déjà réservés.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-footnote">
+        Système de réservation de salles &bull; Spring Boot &amp; Angular
+      </div>
     </div>
 
-    <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+    <!-- Panneau formulaire droit -->
+    <div class="auth-form-panel">
+      <div class="auth-form-inner">
+        <div class="auth-heading">
+          <span class="auth-eyebrow">Espace membre</span>
+          <h2>Connexion</h2>
+          <p>Entrez vos identifiants pour accéder à votre espace.</p>
+        </div>
 
-      <div class="form-group">
-        <label>Email</label>
-        <input type="email"
-               name="email"
-               [(ngModel)]="credentials.email"
-               required
-               placeholder="Entrez votre email">
+        <form (ngSubmit)="onSubmit()" #loginForm="ngForm" class="auth-form">
+          <div class="field-group">
+            <label for="loginEmail">Adresse email</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-envelope"></i>
+              <input
+                id="loginEmail"
+                type="email"
+                name="email"
+                [(ngModel)]="credentials.email"
+                required
+                placeholder="nom@reservation.com">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="loginPassword">Mot de passe</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-lock"></i>
+              <input
+                id="loginPassword"
+                type="password"
+                name="motDePasse"
+                [(ngModel)]="credentials.motDePasse"
+                required
+                placeholder="Votre mot de passe">
+            </div>
+          </div>
+
+          @if(error){
+          <div class="auth-error">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>{{ error }}</span>
+          </div>
+          }
+
+          <button type="submit" class="btn-submit" [disabled]="loginForm.invalid">
+            <span>Se connecter</span>
+            <i class="bi bi-arrow-right"></i>
+          </button>
+
+          <p class="auth-switch">
+            Pas encore de compte ? <a routerLink="/register">Créer un compte</a>
+          </p>
+        </form>
       </div>
-
-      <div class="form-group">
-        <label>Mot de passe</label>
-        <input type="password"
-               name="motDePasse"
-               [(ngModel)]="credentials.motDePasse"
-               required
-               placeholder="Entrez votre mot de passe">
-      </div>
-
-      <button type="submit" [disabled]="loginForm.invalid">Se connecter</button>
-      @if(error){
-      <p class="error">{{ error }}</p>
-      }
-      <p class="text-center mt-3 mb-0">
-        Pas encore de compte ? <a routerLink="/register">S'inscrire</a>
-      </p>
-    </form>
-
+    </div>
   </div>
 </div>

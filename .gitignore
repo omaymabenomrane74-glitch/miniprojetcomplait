@@ -1,0 +1,14 @@
+# Frontend
+**/node_modules/
+**/.angular/
+**/dist/
+
+# Backend compilé
+**/target/
+**/bin/
+*.class
+
+# IDE / OS
+**/.vscode/
+.DS_Store
+Thumbs.db

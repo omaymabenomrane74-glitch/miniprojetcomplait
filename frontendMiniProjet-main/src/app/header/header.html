@@ -1,85 +1,92 @@
-<header class="app-navbar text-white py-2 px-3">
-  <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center">
-    <!-- Titre -->
-    <div class="mb-2 mb-sm-0">
-      <h1 class="h5 m-0 fw-semibold">
-        <i class="bi bi-building me-2 text-info"></i>Réservation Salles
-      </h1>
-    </div>
+@if(auth.isLoggedIn()){
+<header class="app-navbar">
+  <div class="navbar-inner">
+    <!-- Marque / Logo -->
+    <a routerLink="/home" class="brand-link">
+      <span class="brand-mark">
+        <i class="bi bi-building-check"></i>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">RoomFlow</span>
+        <span class="brand-sub">Réservation de salles</span>
+      </span>
+    </a>
 
-    <!-- Menu dynamique selon le rôle -->
-    <nav>
-      <ul class="list-unstyled d-flex flex-column flex-sm-row mb-0 align-items-center">
+    <!-- Navigation centrale selon le rôle -->
+    <nav class="nav-center">
+      <ul class="nav-list">
         @if(auth.isAdmin()){
-        <!-- Menu ADMIN -->
-        <li class="mb-1 mb-sm-0 ms-sm-3">
-          <a routerLink="/home" routerLinkActive="active" class="nav-link-custom text-white text-decoration-none">
-            Dashboard
+        <li>
+          <a routerLink="/home" routerLinkActive="active" class="nav-item-link">
+            <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
           </a>
         </li>
-        <li class="mb-1 mb-sm-0 ms-sm-3">
-          <a routerLink="/salles" routerLinkActive="active" class="nav-link-custom text-white text-decoration-none">
-            Salles
+        <li>
+          <a routerLink="/salles" routerLinkActive="active" class="nav-item-link">
+            <i class="bi bi-door-open"></i><span>Salles</span>
           </a>
         </li>
-        <li class="mb-1 mb-sm-0 ms-sm-3">
-          <a routerLink="/calendrier" routerLinkActive="active" class="nav-link-custom text-white text-decoration-none">
-            Calendrier
+        <li>
+          <a routerLink="/calendrier" routerLinkActive="active" class="nav-item-link">
+            <i class="bi bi-calendar3"></i><span>Calendrier</span>
           </a>
         </li>
-        <li class="mb-1 mb-sm-0 ms-sm-3">
-          <a routerLink="/reservations" routerLinkActive="active" class="nav-link-custom text-white text-decoration-none">
-            Réservations
+        <li>
+          <a routerLink="/reservations" routerLinkActive="active" class="nav-item-link">
+            <i class="bi bi-calendar-check"></i><span>Réservations</span>
           </a>
         </li>
-        <li class="ms-sm-3">
-          <a routerLink="/utilisateurs" routerLinkActive="active" class="nav-link-custom text-white text-decoration-none">
-            Utilisateurs
+        <li>
+          <a routerLink="/utilisateurs" routerLinkActive="active" class="nav-item-link">
+            <i class="bi bi-people"></i><span>Utilisateurs</span>
           </a>
         </li>
         }
 
         @if(auth.isUser()){
-        <!-- Menu USER -->
-        <li class="mb-1 mb-sm-0 ms-sm-3">
-          <a routerLink="/home" routerLinkActive="active" class="nav-link-custom text-white text-decoration-none">
-            Dashboard
+        <li>
+          <a routerLink="/home" routerLinkActive="active" class="nav-item-link">
+            <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
           </a>
         </li>
-        <li class="mb-1 mb-sm-0 ms-sm-3">
-          <a routerLink="/salles" routerLinkActive="active" class="nav-link-custom text-white text-decoration-none">
-            Salles
+        <li>
+          <a routerLink="/salles" routerLinkActive="active" class="nav-item-link">
+            <i class="bi bi-door-open"></i><span>Salles</span>
           </a>
         </li>
-        <li class="mb-1 mb-sm-0 ms-sm-3">
-          <a routerLink="/calendrier" routerLinkActive="active" class="nav-link-custom text-white text-decoration-none">
-            Calendrier
+        <li>
+          <a routerLink="/calendrier" routerLinkActive="active" class="nav-item-link">
+            <i class="bi bi-calendar3"></i><span>Calendrier</span>
           </a>
         </li>
-        <li class="ms-sm-3">
-          <a routerLink="/reservations" routerLinkActive="active" class="nav-link-custom text-white text-decoration-none">
-            Mes réservations
+        <li>
+          <a routerLink="/reservations" routerLinkActive="active" class="nav-item-link">
+            <i class="bi bi-calendar-check"></i><span>Mes réservations</span>
           </a>
         </li>
         }
       </ul>
     </nav>
 
-    @if(auth.isLoggedIn()){
-    <!-- username + rôle alignés à droite -->
-    <div class="ms-sm-4 mt-2 mt-sm-0 d-flex align-items-center text-end">
-      <div class="me-3 small">
-        <span class="fw-bold text-white">{{ auth.getUsername() }}</span> |
-        <span class="badge ms-1" [class.bg-warning]="auth.isAdmin()" [class.text-dark]="auth.isAdmin()" [class.bg-info]="auth.isUser()">
-          {{ auth.isAdmin() ? 'ADMIN' : 'USER' }}
+    <!-- Profil utilisateur + Déconnexion -->
+    <div class="nav-account">
+      <div class="account-chip">
+        <span class="account-avatar">
+          <i class="bi bi-person-fill"></i>
         </span>
+        <div class="account-meta">
+          <span class="account-email">{{ auth.getUsername() }}</span>
+          <span [class]="auth.isAdmin() ? 'account-role role-admin' : 'account-role role-user'">
+            {{ auth.isAdmin() ? 'Administrateur' : 'Utilisateur' }}
+          </span>
+        </div>
       </div>
 
-      <!-- Bouton logout -->
-      <button class="btn btn-sm btn-outline-light" (click)="auth.logout()">
-        <i class="bi bi-box-arrow-right me-1"></i>Logout
+      <button class="btn-logout" (click)="auth.logout()" title="Se déconnecter">
+        <i class="bi bi-box-arrow-right"></i>
+        <span class="logout-label">Quitter</span>
       </button>
     </div>
-    }
   </div>
 </header>
+}

@@ -1,112 +1,152 @@
-<div class="container mt-4">
-  <div class="text-center">
-    <h3 class="page-title">
-      <i class="bi bi-door-open me-2 text-primary"></i>
-      {{ auth.isAdmin() ? 'Gestion des salles' : 'Liste des salles' }}
-    </h3>
-  </div>
-
-  <div class="row mt-3 g-2">
-    <div [class]="auth.isAdmin() ? 'col-md-11' : 'col-md-12'">
-      <input
-        type="text"
-        class="form-control shadow-sm"
-        placeholder="Rechercher une salle..."
-        [(ngModel)]="keyword"
-        (input)="filterSalles()"
-      >
+<div class="page-shell">
+  <!-- En-tête de page -->
+  <div class="page-header">
+    <div class="page-header-text">
+      <h2>
+        <i class="bi bi-door-open text-primary"></i>
+        {{ auth.isAdmin() ? 'Gestion des salles' : 'Catalogue des salles' }}
+      </h2>
+      <p>
+        {{ auth.isAdmin()
+          ? 'Administrez votre parc de salles, leurs capacités et leur disponibilité.'
+          : 'Consultez les salles disponibles, leurs équipements et leurs créneaux.' }}
+      </p>
     </div>
 
     @if(auth.isAdmin()){
-    <div class="col-md-1 text-end">
-      <button class="btn btn-success shadow-sm w-100" title="Ajouter une salle" (click)="openAddModal()">
-        <i class="bi bi-plus-lg"></i>
-      </button>
-    </div>
+    <button class="btn btn-primary btn-cta" (click)="openAddModal()">
+      <i class="bi bi-plus-lg"></i>
+      <span>Ajouter une salle</span>
+    </button>
     }
   </div>
 
   @if(errorMessage){
-  <div class="alert alert-danger text-center mt-3">{{ errorMessage }}</div>
+  <div class="alert alert-danger d-flex align-items-center gap-2 mb-3">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>{{ errorMessage }}</span>
+  </div>
   }
-  @else {
-  <table class="table table-striped table-hover table-bordered mt-3">
-    <thead class="table-dark">
-      <tr>
-        <th>ID</th>
-        <th>Nom</th>
-        <th>Capacité</th>
-        <th>Localisation</th>
-        <th>Description</th>
-        <th>Disponibilité</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (salle of salles | paginate: { itemsPerPage: 5, currentPage: p }; track $index){
-      <tr>
-        <td>{{ salle.id }}</td>
-        <td>{{ salle.nom }}</td>
-        <td>{{ salle.capacite }}</td>
-        <td>{{ salle.localisation }}</td>
-        <td>{{ salle.description }}</td>
-        <td class="text-center">
-          @if(salle.disponibilite){
-            <span class="badge bg-success">Disponible</span>
-          } @else {
-            <span class="badge bg-danger">Indisponible</span>
-          }
-        </td>
-        <td class="text-center text-nowrap">
-          <!-- Consulter détails et disponibilités (ADMIN & USER) -->
-          <button class="btn btn-sm btn-outline-info me-2" title="Détails et disponibilités"
-            (click)="openListingReservationsModal(salle)">
-            <i class="bi bi-eye"></i>
-          </button>
 
-          @if(auth.isUser() && salle.disponibilite){
-          <button class="btn btn-sm btn-outline-success" title="Réserver cette salle"
-            (click)="reserverSalle(salle)">
-            <i class="bi bi-calendar-plus me-1"></i>Réserver
-          </button>
-          }
+  <!-- Carte de données -->
+  <div class="surface-card">
+    <div class="card-toolbar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Rechercher par nom ou localisation..."
+          [(ngModel)]="keyword"
+          (input)="filterSalles()">
+      </div>
 
-          @if(auth.isAdmin()){
-          <!-- Éditer (ADMIN uniquement) -->
-          <button class="btn btn-sm btn-outline-primary me-2" title="Modifier"
-            (click)="openEditModal(salle)">
-            <i class="bi bi-pencil"></i>
-          </button>
+      <span class="count-pill">
+        <i class="bi bi-building"></i>
+        {{ salles.length }} salle(s)
+      </span>
+    </div>
 
-          <!-- Supprimer (ADMIN uniquement) -->
-          <button class="btn btn-sm btn-outline-danger" title="Supprimer"
-            (click)="openDeleteModal(salle.id)">
-            <i class="bi bi-trash"></i>
-          </button>
+    @if(salles.length == 0){
+    <div class="empty-state">
+      <div class="empty-state-icon"><i class="bi bi-door-closed"></i></div>
+      <h6 class="fw-bold text-dark mb-1">Aucune salle trouvée</h6>
+      <p class="small mb-0">Modifiez votre recherche ou ajoutez une nouvelle salle.</p>
+    </div>
+    }
+    @else {
+    <div class="table-responsive">
+      <table class="pro-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Salle</th>
+            <th>Capacité</th>
+            <th>Localisation</th>
+            <th>Statut</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (salle of salles | paginate: { itemsPerPage: 5, currentPage: p }; track $index){
+          <tr>
+            <td><span class="cell-id">#{{ salle.id }}</span></td>
+            <td>
+              <div class="cell-primary">{{ salle.nom }}</div>
+              @if(salle.description){
+              <div class="cell-muted">{{ salle.description }}</div>
+              }
+            </td>
+            <td class="text-nowrap">
+              <span class="count-pill">
+                <i class="bi bi-people"></i> {{ salle.capacite }} pers.
+              </span>
+            </td>
+            <td>
+              <span class="cell-muted">
+                <i class="bi bi-geo-alt me-1"></i>{{ salle.localisation || 'Non précisée' }}
+              </span>
+            </td>
+            <td>
+              @if(salle.disponibilite){
+                <span class="status-badge status-success">Disponible</span>
+              } @else {
+                <span class="status-badge status-danger">Indisponible</span>
+              }
+            </td>
+            <td class="text-end text-nowrap">
+              <div class="d-inline-flex align-items-center gap-1">
+                <button class="action-btn action-btn-view" title="Détails et disponibilités"
+                  (click)="openListingReservationsModal(salle)">
+                  <i class="bi bi-eye"></i>
+                </button>
+
+                @if(auth.isUser() && salle.disponibilite){
+                <button class="btn btn-primary action-btn-pill" title="Réserver cette salle"
+                  (click)="reserverSalle(salle)">
+                  <i class="bi bi-calendar-plus"></i> Réserver
+                </button>
+                }
+
+                @if(auth.isAdmin()){
+                <button class="action-btn action-btn-edit" title="Modifier"
+                  (click)="openEditModal(salle)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+
+                <button class="action-btn action-btn-danger" title="Supprimer"
+                  (click)="openDeleteModal(salle.id)">
+                  <i class="bi bi-trash"></i>
+                </button>
+                }
+              </div>
+            </td>
+          </tr>
           }
-        </td>
-      </tr>
-      }
-    </tbody>
-  </table>
-  <pagination-controls
-    (pageChange)="p = $event"
-    previousLabel="Précédent"
-    nextLabel="Suivant"
-    class="d-flex justify-content-center">
-  </pagination-controls>
-  }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-pagination">
+      <pagination-controls
+        (pageChange)="p = $event"
+        previousLabel="Précédent"
+        nextLabel="Suivant"
+        class="d-flex justify-content-center">
+      </pagination-controls>
+    </div>
+    }
+  </div>
 </div>
 
 @if(auth.isAdmin()){
 <!-- Modal d'ajout de salle (ADMIN) -->
 <div class="modal fade" id="addSalleModal">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-
-      <div class="modal-header bg-success text-white">
+      <div class="modal-header bg-success">
         <h5 class="modal-title" id="addSalleLabel">Ajouter une salle</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
       </div>
 
       <div class="modal-body">
@@ -116,33 +156,36 @@
         <form #addForm="ngForm" (ngSubmit)="onSubmit(addForm)">
           <div class="mb-3">
             <label for="nom" class="form-label">Nom de la salle</label>
-            <input type="text" id="nom" name="nom" class="form-control" [(ngModel)]="nomSalle" required>
+            <input type="text" id="nom" name="nom" class="form-control" [(ngModel)]="nomSalle" required placeholder="Ex : Salle de conférence A">
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-5">
+              <label for="capacite" class="form-label">Capacité</label>
+              <input type="number" id="capacite" name="capacite" class="form-control" [(ngModel)]="capaciteSalle" min="1" required>
+            </div>
+            <div class="col-sm-7">
+              <label for="localisation" class="form-label">Localisation</label>
+              <input type="text" id="localisation" name="localisation" class="form-control" [(ngModel)]="localisationSalle" placeholder="Ex : 1er étage - Bloc A">
+            </div>
           </div>
 
           <div class="mb-3">
-            <label for="capacite" class="form-label">Capacité</label>
-            <input type="number" id="capacite" name="capacite" class="form-control" [(ngModel)]="capaciteSalle" min="1" required>
+            <label for="description" class="form-label">Description &amp; équipements</label>
+            <textarea id="description" name="description" class="form-control" rows="2" [(ngModel)]="descriptionSalle" placeholder="Vidéoprojecteur, climatisation, Wi-Fi..."></textarea>
           </div>
 
-          <div class="mb-3">
-            <label for="localisation" class="form-label">Localisation</label>
-            <input type="text" id="localisation" name="localisation" class="form-control" [(ngModel)]="localisationSalle">
-          </div>
-
-          <div class="mb-3">
-            <label for="description" class="form-label">Description</label>
-            <textarea id="description" name="description" class="form-control" rows="2" [(ngModel)]="descriptionSalle"></textarea>
-          </div>
-
-          <div class="form-check mb-3">
+          <div class="form-check mb-4">
             <input type="checkbox" id="disponibilite" name="disponibilite" class="form-check-input" [(ngModel)]="disponibiliteSalle">
-            <label for="disponibilite" class="form-check-label">Salle disponible</label>
+            <label for="disponibilite" class="form-check-label">Salle disponible à la réservation</label>
           </div>
 
-          <button type="submit" class="btn btn-success">Enregistrer</button>
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+          </div>
         </form>
       </div>
-
     </div>
   </div>
 </div>
@@ -151,23 +194,21 @@
 <div class="modal fade" id="deleteSalleModal">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-
-      <div class="modal-header bg-danger text-white">
+      <div class="modal-header bg-danger">
         <h5 class="modal-title">Confirmation de suppression</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
 
       <div class="modal-body">
         @if(errorMessageModal){
         <div class="alert alert-danger">{{ errorMessageModal }}</div>
         }
-        <p>Voulez-vous supprimer la salle {{ selectedId }} ?</p>
+        <p class="mb-0">Voulez-vous vraiment supprimer la salle <strong>#{{ selectedId }}</strong> ?</p>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-danger" (click)="confirmDelete()">
-          Supprimer
-        </button>
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">Supprimer</button>
       </div>
     </div>
   </div>
@@ -177,10 +218,9 @@
 <div class="modal fade" id="editSalleModal">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-
-      <div class="modal-header bg-primary text-white">
+      <div class="modal-header bg-primary">
         <h5 class="modal-title">Modifier la salle</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
 
       <div class="modal-body">
@@ -192,19 +232,21 @@
           <label class="form-label">Nom de la salle</label>
           <input type="text" class="form-control" [(ngModel)]="editSalle.nom" name="editNomSalle">
         </div>
-        <div class="mb-3">
-          <label class="form-label">Capacité</label>
-          <input type="number" class="form-control" [(ngModel)]="editSalle.capacite" name="editCapaciteSalle" min="1">
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Localisation</label>
-          <input type="text" class="form-control" [(ngModel)]="editSalle.localisation" name="editLocalisationSalle">
+        <div class="row g-3 mb-3">
+          <div class="col-sm-5">
+            <label class="form-label">Capacité</label>
+            <input type="number" class="form-control" [(ngModel)]="editSalle.capacite" name="editCapaciteSalle" min="1">
+          </div>
+          <div class="col-sm-7">
+            <label class="form-label">Localisation</label>
+            <input type="text" class="form-control" [(ngModel)]="editSalle.localisation" name="editLocalisationSalle">
+          </div>
         </div>
         <div class="mb-3">
           <label class="form-label">Description</label>
           <textarea class="form-control" rows="2" [(ngModel)]="editSalle.description" name="editDescriptionSalle"></textarea>
         </div>
-        <div class="form-check mb-3">
+        <div class="form-check">
           <input type="checkbox" class="form-check-input" id="editDispo" [(ngModel)]="editSalle.disponibilite" name="editDispoSalle">
           <label class="form-check-label" for="editDispo">Salle disponible</label>
         </div>
@@ -212,9 +254,8 @@
       </div>
 
       <div class="modal-footer">
-        <button class="btn btn-primary" (click)="confirmEdit()">
-          Enregistrer
-        </button>
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+        <button class="btn btn-primary" (click)="confirmEdit()">Enregistrer</button>
       </div>
     </div>
   </div>
@@ -225,21 +266,20 @@
 <div class="modal fade" id="listingReservationsBySalleModal">
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content">
-
-      <div class="modal-header bg-primary text-white">
+      <div class="modal-header bg-primary">
         @if(selectedSalle){
         <h5 class="modal-title">Détails de la salle : {{ selectedSalle.nom }}</h5>
         }
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
 
       <div class="modal-body">
         @if(selectedSalle){
-        <table class="table table-bordered mb-3">
+        <table class="table mb-4">
           <tbody>
             <tr>
               <th style="width: 30%">Nom</th>
-              <td>{{ selectedSalle.nom }}</td>
+              <td class="fw-semibold">{{ selectedSalle.nom }}</td>
             </tr>
             <tr>
               <th>Capacité</th>
@@ -257,9 +297,9 @@
               <th>Disponibilité</th>
               <td>
                 @if(selectedSalle.disponibilite){
-                  <span class="badge bg-success">Disponible</span>
+                  <span class="status-badge status-success">Disponible</span>
                 } @else {
-                  <span class="badge bg-danger">Indisponible</span>
+                  <span class="status-badge status-danger">Indisponible</span>
                 }
               </td>
             </tr>
@@ -267,7 +307,7 @@
         </table>
         }
 
-        <h6 class="fw-semibold mb-2">
+        <h6 class="fw-bold mb-2">
           {{ auth.isAdmin() ? 'Réservations enregistrées sur cette salle' : 'Créneaux occupés sur cette salle' }}
         </h6>
         @if (reservations.length == 0){
@@ -276,42 +316,44 @@
         </div>
         }
         @else {
-        <table class="table table-striped table-bordered mb-0">
-          <thead class="table-dark">
-            <tr>
-              <th>Événement / Créneau</th>
-              @if(auth.isAdmin()){
-              <th>Utilisateur</th>
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead>
+              <tr>
+                <th>Événement / Créneau</th>
+                @if(auth.isAdmin()){
+                <th>Utilisateur</th>
+                }
+                <th>Date début</th>
+                <th>Date fin</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of reservations; track $index){
+              <tr>
+                <td class="fw-semibold">{{ r.titreEvenement }}</td>
+                @if(auth.isAdmin()){
+                <td>{{ r.utilisateur ? (r.utilisateur.prenom + ' ' + r.utilisateur.nom) : '—' }}</td>
+                }
+                <td>{{ r.dateDebut | date:'yyyy-MM-dd HH:mm' }}</td>
+                <td>{{ r.dateFin | date:'yyyy-MM-dd HH:mm' }}</td>
+                <td>{{ r.statut }}</td>
+              </tr>
               }
-              <th>Date début</th>
-              <th>Date fin</th>
-              <th>Statut</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (r of reservations; track $index){
-            <tr>
-              <td>{{ r.titreEvenement }}</td>
-              @if(auth.isAdmin()){
-              <td>{{ r.utilisateur ? (r.utilisateur.prenom + ' ' + r.utilisateur.nom) : '—' }}</td>
-              }
-              <td>{{ r.dateDebut | date:'yyyy-MM-dd HH:mm' }}</td>
-              <td>{{ r.dateFin | date:'yyyy-MM-dd HH:mm' }}</td>
-              <td>{{ r.statut }}</td>
-            </tr>
-            }
-          </tbody>
-        </table>
+            </tbody>
+          </table>
+        </div>
         }
       </div>
 
       <div class="modal-footer">
         @if(selectedSalle && selectedSalle.disponibilite){
-        <button type="button" class="btn btn-success btn-sm" (click)="reserverDepuisModal()">
-          <i class="bi bi-calendar-plus me-1"></i>Réserver cette salle
+        <button type="button" class="btn btn-primary btn-sm" (click)="reserverDepuisModal()">
+          <i class="bi bi-calendar-plus"></i> Réserver cette salle
         </button>
         }
-        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fermer</button>
+        <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Fermer</button>
       </div>
     </div>
   </div>

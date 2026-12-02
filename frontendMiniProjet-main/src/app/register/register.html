@@ -1,56 +1,137 @@
-<div class="login-container">
-  <div class="login-card">
+<div class="auth-page">
+  <div class="auth-shell">
+    <!-- Panneau visuel gauche -->
+    <div class="auth-brand-panel">
+      <div class="brand-badge">
+        <span class="brand-icon"><i class="bi bi-building-check"></i></span>
+        <div>
+          <div class="brand-title">RoomFlow</div>
+          <div class="brand-caption">Workspace Management</div>
+        </div>
+      </div>
 
-    <div class="login-header">
-      <h2>Inscription</h2>
+      <div class="brand-hero">
+        <h1>Rejoignez la plateforme de réservation d'espaces.</h1>
+        <p>
+          Créez votre compte en quelques secondes pour consulter nos salles
+          et soumettre vos demandes de réservation en ligne.
+        </p>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <span class="feature-icon"><i class="bi bi-door-open"></i></span>
+            <div>
+              <strong>Catalogue complet des salles</strong>
+              <span>Capacités, emplacements et disponibilité en un coup d'œil.</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon"><i class="bi bi-clock-history"></i></span>
+            <div>
+              <strong>Suivi de vos réservations</strong>
+              <span>Statuts en temps réel : en attente, acceptée ou annulée.</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon"><i class="bi bi-shield-check"></i></span>
+            <div>
+              <strong>Compte sécurisé</strong>
+              <span>Mot de passe protégé par hachage BCrypt.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-footnote">
+        Système de réservation de salles &bull; Spring Boot &amp; Angular
+      </div>
     </div>
 
-    <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
+    <!-- Panneau formulaire droit -->
+    <div class="auth-form-panel">
+      <div class="auth-form-inner">
+        <div class="auth-heading">
+          <span class="auth-eyebrow">Nouveau membre</span>
+          <h2>Inscription</h2>
+          <p>Renseignez vos informations pour ouvrir votre compte.</p>
+        </div>
 
-      <div class="form-group">
-        <label>Nom</label>
-        <input type="text"
-               name="nom"
-               [(ngModel)]="user.nom"
-               required
-               placeholder="Entrez votre nom">
+        <form (ngSubmit)="onSubmit()" #registerForm="ngForm" class="auth-form">
+          <div class="field-row">
+            <div class="field-group">
+              <label for="regNom">Nom</label>
+              <div class="input-icon-wrap">
+                <i class="bi bi-person"></i>
+                <input
+                  id="regNom"
+                  type="text"
+                  name="nom"
+                  [(ngModel)]="user.nom"
+                  required
+                  placeholder="Votre nom">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="regPrenom">Prénom</label>
+              <div class="input-icon-wrap">
+                <i class="bi bi-person"></i>
+                <input
+                  id="regPrenom"
+                  type="text"
+                  name="prenom"
+                  [(ngModel)]="user.prenom"
+                  required
+                  placeholder="Votre prénom">
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="regEmail">Adresse email</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-envelope"></i>
+              <input
+                id="regEmail"
+                type="email"
+                name="email"
+                [(ngModel)]="user.email"
+                required
+                placeholder="nom@exemple.com">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="regPassword">Mot de passe</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-lock"></i>
+              <input
+                id="regPassword"
+                type="password"
+                name="motDePasse"
+                [(ngModel)]="user.motDePasse"
+                required
+                placeholder="Minimum 4 caractères">
+            </div>
+          </div>
+
+          @if(error){
+          <div class="auth-error">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>{{ error }}</span>
+          </div>
+          }
+
+          <button type="submit" class="btn-submit" [disabled]="registerForm.invalid">
+            <span>Créer mon compte</span>
+            <i class="bi bi-arrow-right"></i>
+          </button>
+
+          <p class="auth-switch">
+            Déjà inscrit ? <a routerLink="/login">Se connecter</a>
+          </p>
+        </form>
       </div>
-
-      <div class="form-group">
-        <label>Prénom</label>
-        <input type="text"
-               name="prenom"
-               [(ngModel)]="user.prenom"
-               required
-               placeholder="Entrez votre prénom">
-      </div>
-
-      <div class="form-group">
-        <label>Email</label>
-        <input type="email"
-               name="email"
-               [(ngModel)]="user.email"
-               required
-               placeholder="Entrez votre email">
-      </div>
-
-      <div class="form-group">
-        <label>Mot de passe</label>
-        <input type="password"
-               name="motDePasse"
-               [(ngModel)]="user.motDePasse"
-               required
-               placeholder="Entrez votre mot de passe">
-      </div>
-
-      <button type="submit" [disabled]="registerForm.invalid">S'inscrire</button>
-      @if(error){
-      <p class="error">{{ error }}</p>
-      }
-      <p class="text-center mt-3 mb-0">
-        Déjà inscrit ? <a routerLink="/login">Se connecter</a>
-      </p>
-    </form>
-
+    </div>
   </div>
 </div>

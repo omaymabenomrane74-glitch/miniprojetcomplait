@@ -1,38 +1,57 @@
-<div class="container mt-4">
-  <div class="text-center">
-    <h3 class="page-title"><i class="bi bi-calendar3 me-2 text-primary"></i>Calendrier des réservations</h3>
-  </div>
-
-  <div class="row mt-3 mb-3 align-items-center g-2">
-    <div class="col-md-5">
-      <select class="form-select " [(ngModel)]="selectedSalleId" (change)="refreshCalendar()">
-        <option value="ALL">Toutes les salles</option>
-        @for (s of salles; track s.id){
-          <option [ngValue]="s.id">{{ s.nom }}</option>
-        }
-      </select>
+<div class="page-shell">
+  <!-- En-tête de page -->
+  <div class="page-header">
+    <div class="page-header-text">
+      <h2>
+        <i class="bi bi-calendar3 text-primary"></i>
+        Calendrier des réservations
+      </h2>
+      <p>Visualisez l'occupation en temps réel ou cliquez sur un jour pour réserver un créneau.</p>
     </div>
 
-    <div class="col-md-6">
-      <span class="badge bg-success me-2">Acceptée</span>
-      <span class="badge bg-warning text-dark me-2">En attente</span>
-      <span class="badge bg-danger me-2">Refusée</span>
-      <span class="badge bg-secondary">Annulée</span>
-    </div>
-
-    <div class="col-md-1 text-end">
-      <a routerLink="/reservations" [queryParams]="{ new: '1' }" class="btn btn-success w-100" title="Nouvelle réservation">
-        <i class="bi bi-plus-lg"></i>
-      </a>
-    </div>
+    <a routerLink="/reservations" [queryParams]="{ new: '1' }" class="btn btn-primary btn-cta">
+      <i class="bi bi-plus-lg"></i>
+      <span>Nouvelle réservation</span>
+    </a>
   </div>
 
   @if(errorMessage){
-  <div class="alert alert-danger text-center">{{ errorMessage }}</div>
+  <div class="alert alert-danger d-flex align-items-center gap-2 mb-3">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>{{ errorMessage }}</span>
+  </div>
   }
 
-  <div class="border rounded-3 p-3 bg-white shadow-sm">
-    <div #calendarEl></div>
+  <!-- Carte calendrier avec barre d'outils intégrée -->
+  <div class="surface-card">
+    <div class="card-toolbar">
+      <div class="filter-group">
+        <label class="filter-label" for="calendarSalleFilter">
+          <i class="bi bi-funnel"></i> Filtrer par salle
+        </label>
+        <select
+          id="calendarSalleFilter"
+          class="form-select calendar-select"
+          [(ngModel)]="selectedSalleId"
+          (change)="refreshCalendar()">
+          <option value="ALL">Toutes les salles</option>
+          @for (s of salles; track s.id){
+            <option [ngValue]="s.id">{{ s.nom }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="legend-bar">
+        <span class="status-badge status-success">Acceptée</span>
+        <span class="status-badge status-warning">En attente</span>
+        <span class="status-badge status-danger">Refusée</span>
+        <span class="status-badge status-neutral">Annulée</span>
+      </div>
+    </div>
+
+    <div class="calendar-body">
+      <div #calendarEl></div>
+    </div>
   </div>
 </div>
 
@@ -40,19 +59,18 @@
 <div class="modal fade" id="calendarReservationModal">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-
-      <div class="modal-header bg-primary text-white">
+      <div class="modal-header bg-primary">
         <h5 class="modal-title">Détails du créneau</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
 
       <div class="modal-body">
         @if(selectedReservation){
-        <table class="table table-bordered mb-0">
+        <table class="table mb-0">
           <tbody>
             <tr>
               <th>Événement / Créneau</th>
-              <td>{{ selectedReservation.titreEvenement }}</td>
+              <td class="fw-semibold">{{ selectedReservation.titreEvenement }}</td>
             </tr>
             @if(selectedReservation.description){
             <tr>
@@ -72,11 +90,11 @@
             }
             <tr>
               <th>Date début</th>
-              <td>{{ selectedReservation.dateDebut | date:'yyyy-MM-dd HH:mm' }}</td>
+              <td>{{ selectedReservation.dateDebut | date:'dd/MM/yyyy HH:mm' }}</td>
             </tr>
             <tr>
               <th>Date fin</th>
-              <td>{{ selectedReservation.dateFin | date:'yyyy-MM-dd HH:mm' }}</td>
+              <td>{{ selectedReservation.dateFin | date:'dd/MM/yyyy HH:mm' }}</td>
             </tr>
             <tr>
               <th>Statut</th>
@@ -90,13 +108,13 @@
       <div class="modal-footer">
         @if(selectedReservation && auth.isAdmin() && selectedReservation.statut == 'EN_ATTENTE'){
         <button type="button" class="btn btn-success btn-sm" (click)="changerStatut(selectedReservation.id, 'CONFIRMEE')">
-          Accepter
+          <i class="bi bi-check-lg"></i> Accepter
         </button>
         <button type="button" class="btn btn-danger btn-sm" (click)="changerStatut(selectedReservation.id, 'REFUSEE')">
-          Refuser
+          <i class="bi bi-x-lg"></i> Refuser
         </button>
         }
-        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fermer</button>
+        <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Fermer</button>
       </div>
     </div>
   </div>
