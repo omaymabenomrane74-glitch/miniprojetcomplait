@@ -9,14 +9,31 @@ import { Observable, tap } from 'rxjs';
 export class AuthService {
   private baseUrl = 'http://localhost:8080/auth';
 
+  private readonly TOKEN_KEY = 'token';
+  private readonly ROLE_KEY = 'role';
+  private readonly EMAIL_KEY = 'email';
+
   constructor(private http: HttpClient, private router: Router) {}
 
   login(credentials: any): Observable<any> {
     return this.http.post<any>(this.baseUrl + '/login', credentials).pipe(
       tap((response) => {
-        localStorage.setItem('token', response.token);
+        if (response && response.token) {
+          this.saveToken(response.token);
+        }
       })
     );
+  }
+
+  saveToken(token: string): void {
+    localStorage.setItem(this.TOKEN_KEY, token);
+    const payload = this.decodePayload(token);
+    if (payload?.role) {
+      localStorage.setItem(this.ROLE_KEY, payload.role);
+    }
+    if (payload?.sub) {
+      localStorage.setItem(this.EMAIL_KEY, payload.sub);
+    }
   }
 
   register(user: any): Observable<any> {
@@ -24,40 +41,56 @@ export class AuthService {
   }
 
   getToken(): string | null {
-    return localStorage.getItem('token');
+    return localStorage.getItem(this.TOKEN_KEY);
   }
 
   logout(): void {
-    localStorage.removeItem('token');
+    localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(this.ROLE_KEY);
+    localStorage.removeItem(this.EMAIL_KEY);
     this.router.navigate(['/login']);
+  }
+
+  private decodePayload(token: string): any | null {
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) return null;
+      let base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4 !== 0) {
+        base64 += '=';
+      }
+      return JSON.parse(atob(base64));
+    } catch {
+      return null;
+    }
   }
 
   isLoggedIn(): boolean {
     const token = this.getToken();
     if (!token) return false;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      if (payload.exp && payload.exp * 1000 < Date.now()) {
-        localStorage.removeItem('token');
-        return false;
-      }
-      return true;
-    } catch {
-      localStorage.removeItem('token');
+    const payload = this.decodePayload(token);
+    if (!payload) {
+      this.clearStorage();
       return false;
     }
+    if (payload.exp && payload.exp * 1000 < Date.now()) {
+      this.clearStorage();
+      return false;
+    }
+    return true;
+  }
+
+  private clearStorage(): void {
+    localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(this.ROLE_KEY);
+    localStorage.removeItem(this.EMAIL_KEY);
   }
 
   getRole(): string | null {
     const token = this.getToken();
     if (!token) return null;
-
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload.role;
-    } catch {
-      return null;
-    }
+    const payload = this.decodePayload(token);
+    return payload?.role ?? localStorage.getItem(this.ROLE_KEY);
   }
 
   isAdmin(): boolean {
@@ -70,15 +103,8 @@ export class AuthService {
 
   getUsername(): string | null {
     const token = this.getToken();
-    if (!token) {
-      return null;
-    }
-
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload.sub;
-    } catch {
-      return null;
-    }
+    if (!token) return null;
+    const payload = this.decodePayload(token);
+    return payload?.sub ?? localStorage.getItem(this.EMAIL_KEY);
   }
 }

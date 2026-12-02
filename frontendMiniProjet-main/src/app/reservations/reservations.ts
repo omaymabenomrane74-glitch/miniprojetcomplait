@@ -68,10 +68,8 @@ export class Reservations {
       this.loadUtilisateurs();
     }
 
-    const openNewFromRoute = this.route.snapshot.data['openNew'] === true;
-
     this.route.queryParams.subscribe((params) => {
-      if (openNewFromRoute || params['new'] === '1' || params['start'] || params['salleId']) {
+      if (params['new'] === '1' || params['start'] || params['salleId']) {
         setTimeout(() => {
           this.openAddModal();
           if (params['start']) this.dateDebut = params['start'];

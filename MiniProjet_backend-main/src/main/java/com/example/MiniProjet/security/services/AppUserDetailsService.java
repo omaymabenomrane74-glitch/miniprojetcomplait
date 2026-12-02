@@ -29,10 +29,12 @@ public class AppUserDetailsService implements UserDetailsService {
         Utilisateur utilisateur = utilisateurRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
 
+        Role role = utilisateur.getRole() != null ? utilisateur.getRole() : Role.USER;
+
         return org.springframework.security.core.userdetails.User
                 .withUsername(utilisateur.getEmail())
                 .password(utilisateur.getMotDePasse())
-                .roles(utilisateur.getRole().name())
+                .roles(role.name())
                 .build();
     }
 

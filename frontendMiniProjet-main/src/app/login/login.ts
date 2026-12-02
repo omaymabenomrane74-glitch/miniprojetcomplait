@@ -19,7 +19,11 @@ export class Login {
   onSubmit() {
     this.error = '';
     this.auth.login(this.credentials).subscribe({
-      next: () => {
+      next: (response) => {
+        if (response?.token) {
+          localStorage.setItem('token', response.token);
+          this.auth.saveToken(response.token);
+        }
         this.router.navigate(['/home']);
       },
       error: () => {

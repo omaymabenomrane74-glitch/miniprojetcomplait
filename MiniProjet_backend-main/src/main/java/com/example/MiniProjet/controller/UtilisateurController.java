@@ -13,13 +13,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/utilisateurs")
-@PreAuthorize("hasRole('ADMIN')")
 public class UtilisateurController {
 
     @Autowired
     private UtilisateurService utilisateurService;
 
-    // CREATION UTILISATEUR (ADMIN)
+    // CREATION UTILISATEUR (publique sans JWT -> rôle USER forcé ; ADMIN authentifié peut choisir le rôle)
     @PostMapping
     public ResponseEntity<?> createUtilisateur(@RequestBody Utilisateur utilisateur) {
         try {
@@ -32,6 +31,7 @@ public class UtilisateurController {
 
     // LECTURE TOUS LES UTILISATEURS (ADMIN)
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getAllUtilisateurs() {
         try {
             List<Utilisateur> list = utilisateurService.getAllUtilisateurs();
@@ -43,6 +43,7 @@ public class UtilisateurController {
 
     // LECTURE D'UN UTILISATEUR VIA SON ID (ADMIN)
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getUtilisateurById(@PathVariable Long id) {
         try {
             Utilisateur u = utilisateurService.getUtilisateurById(id);
@@ -54,6 +55,7 @@ public class UtilisateurController {
 
     // MAJ D'UN UTILISATEUR (ADMIN)
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateUtilisateur(@PathVariable Long id, @RequestBody Utilisateur utilisateur) {
         try {
             Utilisateur updated = utilisateurService.updateUtilisateur(id, utilisateur);
@@ -65,6 +67,7 @@ public class UtilisateurController {
 
     // SUPPRESSION D'UN UTILISATEUR (ADMIN)
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deleteUtilisateur(@PathVariable Long id) {
         try {
             utilisateurService.deleteUtilisateur(id);
@@ -76,6 +79,7 @@ public class UtilisateurController {
 
     // RECHERCHE D'UN UTILISATEUR VIA UN MOT CLE (ADMIN)
     @GetMapping("/search")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> searchUtilisateurs(@RequestParam String keyword) {
         try {
             List<Utilisateur> resultats = utilisateurService.searchUtilisateurs(keyword);
@@ -87,6 +91,7 @@ public class UtilisateurController {
 
     // LISTER RESERVATIONS D'UN UTILISATEUR (ADMIN)
     @GetMapping("/{id}/reservations")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getReservationsByUtilisateur(@PathVariable Long id) {
         try {
             List<Reservation> reservations = utilisateurService.getReservationsByUtilisateur(id);

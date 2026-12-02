@@ -5,7 +5,7 @@
 
   <div class="row mt-3 mb-3 align-items-center g-2">
     <div class="col-md-5">
-      <select class="form-select shadow-sm" [(ngModel)]="selectedSalleId" (change)="refreshCalendar()">
+      <select class="form-select " [(ngModel)]="selectedSalleId" (change)="refreshCalendar()">
         <option value="ALL">Toutes les salles</option>
         @for (s of salles; track s.id){
           <option [ngValue]="s.id">{{ s.nom }}</option>
@@ -21,7 +21,7 @@
     </div>
 
     <div class="col-md-1 text-end">
-      <a routerLink="/nouvelle-reservation" class="btn btn-success shadow-sm w-100" title="Nouvelle réservation">
+      <a routerLink="/reservations" [queryParams]="{ new: '1' }" class="btn btn-success w-100" title="Nouvelle réservation">
         <i class="bi bi-plus-lg"></i>
       </a>
     </div>

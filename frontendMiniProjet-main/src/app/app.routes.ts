@@ -26,14 +26,6 @@ export const routes: Routes = [
   // Réservations (ADMIN : toutes, USER : ses propres réservations)
   { path: 'reservations', component: Reservations, canActivate: [AuthGuard] },
 
-  // Nouvelle réservation directe (ouvre le formulaire de réservation)
-  {
-    path: 'nouvelle-reservation',
-    component: Reservations,
-    canActivate: [AuthGuard],
-    data: { openNew: true },
-  },
-
   // Gestion des utilisateurs (ADMIN uniquement)
   {
     path: 'utilisateurs',
